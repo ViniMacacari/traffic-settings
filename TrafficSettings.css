@@ -1,0 +1,261 @@
+.ts-junction, .ts-head, .ts-actions, .ts-legend, .ts-choice {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.ts-junction {
+    position: relative;
+    margin-left: 5rem;
+    pointer-events: auto;
+}
+
+.ts-launch {
+    width: 40rem;
+    height: 40rem;
+    border-radius: 8rem;
+    background-color: #46c3f1;
+    padding: 2rem;
+}
+
+.ts-launch img {
+    width: 36rem;
+    height: 36rem;
+    pointer-events: none;
+}
+
+.ts-launch:hover, .ts-launch.ts-open {
+    background-color: #a3ecff;
+}
+
+.ts-junction .ts-editor {
+    height: 34rem;
+    padding: 0 12rem;
+    border-radius: 6rem;
+    background-color: transparent;
+    color: white;
+    font-size: 15rem;
+    white-space: nowrap;
+}
+
+.ts-junction .ts-editor:hover, .ts-actions button:hover, .ts-choice:hover, .ts-close:hover {
+    background-color: #27516a;
+}
+
+.ts-junction .ts-active {
+    background-color: #46d1fb;
+    color: #092233;
+}
+
+.ts-guidance, .ts-palette {
+    position: absolute;
+    pointer-events: auto;
+    background-color: rgba(15, 29, 41, 0.97);
+    border: 1rem solid #385669;
+    border-radius: 9rem;
+    color: white;
+    font-size: 15rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.ts-guidance {
+    top: 100%;
+    left: 0;
+    width: 256rem;
+    margin-top: 6rem;
+    padding: 11rem 13rem;
+    white-space: normal;
+}
+
+.ts-message {
+    margin-top: 10rem;
+    color: #cbe5f1;
+}
+
+.ts-actions .ts-remove {
+    background-color: #693443;
+    color: white;
+}
+
+.ts-actions .ts-remove:disabled {
+    background-color: #263541;
+    color: #97a6af;
+}
+
+.ts-actions, .ts-legend {
+    margin-top: 9rem;
+    font-size: 13rem;
+    color: #bcdaea;
+}
+
+.ts-actions button {
+    color: #7fddfb;
+    background-color: #1c394c;
+    padding: 6rem 9rem;
+    margin-right: 6rem;
+    border-radius: 5rem;
+}
+
+.ts-line, .ts-dash {
+    width: 22rem;
+    height: 3rem;
+    background-color: #22dcff;
+    margin-right: 6rem;
+}
+
+.ts-dash {
+    margin-left: 17rem;
+    height: 0;
+    background-color: transparent;
+    border-top: 3rem dashed #ff5058;
+}
+
+.ts-map {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.ts-marker, .ts-sign, .ts-face {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ts-marker {
+    position: absolute;
+    pointer-events: auto;
+    transform: translate(-50%, -50%);
+    width: 30rem;
+    height: 30rem;
+    border-radius: 20rem;
+    background-color: #18d5fb;
+    color: #092335;
+    font-size: 21rem;
+    font-weight: bold;
+    border: 2rem solid white;
+    padding: 0;
+}
+
+.ts-from {
+    width: 22rem;
+    height: 22rem;
+    border-color: #03435c;
+}
+
+.ts-toggle, .ts-connect {
+    background-color: #bd3344;
+    color: white;
+}
+
+.ts-add { background-color: #087953; }
+
+.ts-lane {
+    width: 38rem;
+    height: 38rem;
+    background-color: rgba(8, 18, 30, 0.85);
+    border-color: transparent;
+}
+
+.ts-marker:hover, .ts-source {
+    border-color: #fff6bb;
+    background-color: #ffb42e;
+    color: #102938;
+    z-index: 1;
+}
+
+.ts-sign {
+    position: relative;
+    width: 30rem;
+    height: 30rem;
+    flex-shrink: 0;
+    pointer-events: none;
+}
+
+.ts-face {
+    width: 27rem;
+    height: 27rem;
+    border-radius: 15rem;
+    color: white;
+    background-color: #405c70;
+    border: 2rem solid white;
+    font-size: 18rem;
+    font-weight: bold;
+}
+
+.ts-stop .ts-face {
+    background-color: #df2336;
+    font-size: 9rem;
+    border-radius: 8rem;
+    width: 29rem;
+    height: 27rem;
+}
+
+.ts-first .ts-face {
+    background-color: #ffd23d;
+    width: 21rem;
+    height: 21rem;
+    border-radius: 3rem;
+    border-width: 3rem;
+    transform: rotate(45deg);
+}
+
+.ts-yield, .ts-yield .ts-face {
+    width: 0;
+    height: 0;
+    border-radius: 0;
+    background-color: transparent;
+    border-left: 15rem solid transparent;
+    border-right: 15rem solid transparent;
+    border-bottom-width: 0;
+    border-top: 26rem solid #ef3040;
+}
+
+.ts-yield { margin-top: 4rem; }
+
+.ts-yield .ts-face {
+    position: absolute;
+    top: -22rem;
+    left: -8rem;
+    border-left-width: 8rem;
+    border-right-width: 8rem;
+    border-top: 14rem solid white;
+}
+
+.ts-palette {
+    width: 203rem;
+    padding: 5rem;
+    z-index: 3;
+}
+
+.ts-head {
+    justify-content: space-between;
+    margin: 1rem 3rem 5rem 7rem;
+    font-size: 14rem;
+    color: #b1d4e6;
+}
+
+.ts-close {
+    color: white;
+    background-color: transparent;
+    font-size: 19rem;
+    width: 26rem;
+    height: 26rem;
+    border-radius: 5rem;
+}
+
+.ts-choice {
+    height: 40rem;
+    padding: 0 8rem;
+    border-radius: 5rem;
+    color: white;
+    background-color: transparent;
+}
+
+.ts-choice .ts-sign { margin-right: 10rem; }
+.ts-choice span { margin-left: auto; }
+.ts-current { color: #69e4ff; background-color: #193c50; }
