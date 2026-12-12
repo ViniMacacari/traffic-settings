@@ -3,7 +3,7 @@
  *
  * Id: TrafficSettings
  * Author: TrafficSettings
- * Version: 0.6.0
+ * Version: 0.6.1
  * Dependencies:
  */
 const { createElement: h, useState } = window.React;

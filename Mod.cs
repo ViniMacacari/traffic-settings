@@ -13,7 +13,8 @@ namespace TrafficSettings
             updateSystem.UpdateAt<JunctionSystem>(SystemUpdatePhase.UIUpdate);
             updateSystem.UpdateBefore<ConnectionSystem, Game.Net.LaneReferencesSystem>(SystemUpdatePhase.Modification4B);
             updateSystem.UpdateBefore<ArrowSystem, Game.Objects.SecondaryObjectSystem>(SystemUpdatePhase.Modification4B);
-            Log.Info("Traffic Settings 0.6.0 carregado.");
+            updateSystem.UpdateBefore<StopLineSystem, Game.Net.SecondaryLaneReferencesSystem>(SystemUpdatePhase.Modification5);
+            Log.Info("Traffic Settings 0.6.1 carregado.");
         }
 
         public void OnDispose()
