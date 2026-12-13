@@ -49,6 +49,7 @@ namespace TrafficSettings
                               ComponentType.ReadOnly<SubLane>() },
                 None = new[] { ComponentType.ReadOnly<Deleted>(), ComponentType.ReadOnly<Temp>() }
             });
+            CreateRuleQuery();
             AddBinding(state = new ValueBinding<string>(Group, "state", "{}"));
             AddBinding(new TriggerBinding<string>(Group, "command", commands.Enqueue));
         }
@@ -58,6 +59,10 @@ namespace TrafficSettings
             base.OnGamePreload(purpose, newMode);
             commands.Clear();
             arrowUpdates.Clear();
+            made.Clear();
+            attempts.Clear();
+            recreate.Clear();
+            nextEnforce = 0;
             Reset("");
             state.Update("{}");
         }
@@ -100,9 +105,10 @@ namespace TrafficSettings
         private bool IsReturn(Entity lane) => SameArm(lane, lane)
             || (Read(lane) & (Flags.UTurnLeft | Flags.UTurnRight)) != 0;
 
-        private void ChangeConnections(List<Entity> lanes, Dictionary<Entity, Flags> changes)
+        // interactive: the change comes from the editor, which is reset when a lane is busy.
+        private bool ChangeConnections(List<Entity> lanes, Dictionary<Entity, Flags> changes, Entity node, bool interactive = true)
         {
-            if (changes.Count == 0) return;
+            if (changes.Count == 0) return false;
             // Resolve the whole batch before updating the shared routing lanes.
             var groups = new HashSet<uint>();
             foreach (var lane in changes.Keys)
@@ -118,11 +124,12 @@ namespace TrafficSettings
                         && EntityManager.GetComponentData<MasterLane>(lane).m_Group == group)
                         changes[lane] = open ? 0 : Flags.Forbidden;
             }
-            Apply(changes, Flags.Forbidden);
-            if (junction != Entity.Null) arrowUpdates.Add(junction);
+            if (!Apply(changes, Flags.Forbidden, interactive)) return false;
+            if (node != Entity.Null) arrowUpdates.Add(node);
+            return true;
         }
 
-        private void Apply(Dictionary<Entity, Flags> changes, Flags mask)
+        private bool Apply(Dictionary<Entity, Flags> changes, Flags mask, bool interactive = true)
         {
             var originals = new Dictionary<Entity, CarLane>();
             foreach (var change in changes)
@@ -131,8 +138,8 @@ namespace TrafficSettings
                 if (!Live(lane) || !EntityManager.HasComponent<CarLane>(lane)
                     || EntityManager.HasComponent<Updated>(lane) || EntityManager.HasComponent<Created>(lane))
                 {
-                    Reset(mode);
-                    return;
+                    if (interactive) Reset(mode);
+                    return false;
                 }
                 var car = EntityManager.GetComponentData<CarLane>(lane);
                 if ((car.m_Flags & mask) != change.Value) originals.Add(lane, car);
@@ -159,6 +166,7 @@ namespace TrafficSettings
                         EntityManager.SetComponentData(original.Key, original.Value);
                 throw;
             }
+            return true;
         }
 
         private void Reset(string editor)
@@ -211,7 +219,8 @@ namespace TrafficSettings
                 foreach (var lane in lanes)
                     if (Physical(lane) && IsReturn(lane) && (Read(lane) & Flags.Forbidden) == 0)
                         changesByLane[lane] = Flags.Forbidden;
-                ChangeConnections(lanes, changesByLane);
+                var edited = junction;
+                if (ChangeConnections(lanes, changesByLane, edited)) Remember(edited);
                 source = Entity.Null;
                 return;
             }
@@ -232,9 +241,10 @@ namespace TrafficSettings
                 }
                 if (args[0] != "toggle" || !lanes.Contains(source)
                     || !Path(source).m_StartNode.Equals(start)) return;
-                ChangeConnections(lanes, new Dictionary<Entity, Flags> {
+                var edited = junction;
+                if (ChangeConnections(lanes, new Dictionary<Entity, Flags> {
                     [target] = ~Read(target) & Flags.Forbidden
-                });
+                }, edited)) Remember(edited);
                 return;
             }
             if (Signals(lanes)) return;
@@ -251,8 +261,10 @@ namespace TrafficSettings
             foreach (var lane in lanes)
                 if (Physical(lane) && Path(lane).m_StartNode.Equals(start))
                     changes[lane] = rule;
-            Apply(changes, Priority);
-            if (junction != Entity.Null) arrowUpdates.Add(junction);
+            var node = junction;
+            if (!Apply(changes, Priority)) return;
+            arrowUpdates.Add(node);
+            Remember(node);
         }
 
         private static float[] Project(Camera camera, float3 point)
@@ -296,6 +308,7 @@ namespace TrafficSettings
                     "O jogo não registrou a nova conexão.";
                 Mod.Log.Info($"Conexão {createdLane} registrada no cruzamento {junction}: {linked}");
                 createdLane = Entity.Null;
+                Remember(junction);
             }
             if (!lanes.Contains(source)) source = Entity.Null;
             if (lanes.Count == 0) { message = "Sem conexões editáveis aqui."; return; }
@@ -381,6 +394,7 @@ namespace TrafficSettings
         {
             base.OnUpdate();
             while (commands.Count > 0) Command(commands.Dequeue());
+            Enforce();
             if (mode == "") { state.Update("{}"); return; }
             var camera = cameras.activeCamera;
             if (camera == null)
