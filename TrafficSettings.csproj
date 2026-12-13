@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
     <LangVersion>9.0</LangVersion>
@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Update="TrafficSettings.mjs;TrafficSettings.css" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="ui\TrafficSettings.mjs;ui\TrafficSettings.css" TargetPath="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <GameAssembly Include="Game;Colossal.Core;Colossal.Logging;Colossal.UI.Binding;Colossal.Mathematics;Unity.Entities;Unity.Collections;Unity.Mathematics;UnityEngine.CoreModule;Newtonsoft.Json" />
     <Reference Include="@(GameAssembly->'$(GameManagedPath)\%(Identity).dll')">
       <Private>false</Private>
@@ -20,3 +20,4 @@
            Text="DLL do jogo ausente: $(GameManagedPath)\%(GameAssembly.Identity).dll. Defina GameManagedPath para a pasta Cities2_Data\Managed." />
   </Target>
 </Project>
+
